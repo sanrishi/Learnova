@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withErrorHandler } from "@/lib/error-handler";
 import { requireRole } from "@/lib/rbac";
+import { ValidationError } from "@/lib/errors";
 import * as FlashcardModel from "@/lib/models/flashcardModel";
 
 const createSchema = z.object({
@@ -30,7 +31,7 @@ export const POST = withErrorHandler(async (request) => {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
     const first = parsed.error.issues?.[0]?.message || "Invalid payload";
-    throw new Error(first);
+    throw new ValidationError(first);
   }
 
   const card = {
